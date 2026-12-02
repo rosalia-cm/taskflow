@@ -14,6 +14,9 @@ Aplicación de gestión de tareas desarrollada con HTML, CSS y JavaScript.
 - JavaScript
 - Git
 - Vercel
+## Wireframe
+![Wireframe escritorio](docs/wireframe_escritorio.png)
+![Wireframe móvil](docs/wireframe_movil.png)
 ## Autor
 Rosalía Caneiro Mera
   
