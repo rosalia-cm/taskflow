@@ -1,0 +1,276 @@
+/* ===============================
+   VARIABLES
+   =============================== */
+   
+:root {
+  --background-color: #F8F2EE;
+  --surface-color: #FFFFFF;
+  --primary-color: #C5CEB7;
+  --secondary-color: #F0DDD7;
+  --text-primary-color: #2B2B2B;
+  --text-secondary-color: #555555;
+  --font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-size: 16px;
+  --line-height: 1.5;
+  --focus-color: #ff6a00;
+  
+}
+
+/* ===============================
+   RESET
+   =============================== */
+
+   *, 
+   *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+/* ===============================
+    BASE STYLES
+    =============================== */
+
+body {
+    background-color: var(--background-color);
+    color: var(--text-primary-color);
+    font-family: var(--font-family);
+    font-size: var(--font-size);
+    line-height: var(--line-height);
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+h1,
+h2,
+h3,
+p {
+    margin: 0;
+}
+
+/* ===============================
+    LAYOUT
+    =============================== */  
+
+main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+    flex: 1;
+}
+
+main > h1 + p {
+    margin-top: 0.5rem;
+    margin-bottom: 2rem;
+}
+
+.task-layout {
+    display: flex;
+    align-items: flex-start;
+    gap: 2rem;
+}
+
+.task-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;  
+    gap: 1.5rem;
+}
+
+#stats-panel {
+    width: 280px;
+    flex-shrink: 0;
+}
+
+.panel {
+    background-color: var(--surface-color);
+    border-radius: 12px;
+    padding: 1.5rem;
+}
+
+.panel h2 {
+    margin-bottom: 1.5rem;
+}
+
+/* ==============================
+    CONTROLES Y FOCO
+    =============================== */
+
+button {
+    padding: 0.75rem 1rem;
+    border: none;
+    border-radius: 8px;
+
+    background-color: var(--primary-color);
+    color: var(--text-primary-color);
+    cursor: pointer;
+
+    transition: all 0.2s ease;
+}
+
+button:hover {
+    opacity: 0.9;
+    transform: translateY(-2px);
+    background-color: #b8c2a8;
+}
+
+button:focus-visible,
+input:focus-visible {
+    outline: 3px solid var(--focus-color);
+    outline-offset: 2px;
+}
+
+/* ==============================
+    HEADER
+    =============================== */
+
+header {
+    background-color: var(--primary-color);
+    color: var(--text-primary-color);
+    padding: 1rem 2rem;
+    border-bottom: 1px solid #d9d9d9;
+}
+
+.brand {
+    display: flex;
+    align-items: center;    
+    gap: 0.75rem;
+    font-size: 1.5rem;
+    margin: 0;
+}
+
+.brand-copy {
+    display: flex;
+    flex-direction: column;
+}
+
+.brand span {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+header p {
+    margin-top: 0.1rem;
+    font-size: 1rem;
+    color: var(--text-secondary-color);
+}
+
+/* ==============================
+    FORMULARIO DE TAREAS
+    ============================== */
+
+input[type="text"] {
+    padding: 0.75rem;
+    border: 1px solid #d9d9d9;
+    border-radius: 8px;
+}
+
+#new-task-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.5rem;  
+}
+
+#new-task-form label {
+    grid-column: 1 / -1;
+}
+
+/* ==============================
+    LISTA DE TAREAS
+    ============================== */   
+
+#tasks {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}    
+
+/* ==============================
+    FILTROS DE TAREAS
+    ============================== */
+
+.task-filters {
+    display: flex;
+    gap: 1rem;
+    margin-block-end: 1rem;
+}
+
+.task-filters button {
+    background-color: var(--surface-color);
+    color: var(--text-primary-color);
+    border: 1px solid #B8B8B8;
+}
+
+.task-filters button[aria-pressed="true"] {
+    background-color: var(--primary-color);
+    color: var(--text-primary-color);
+    font-weight: 600;
+}
+
+/* ==============================
+    ESTADÍSTICAS
+    ============================== */
+
+.stats-grid {
+    display: grid;
+    gap: 1rem;
+}
+
+.stat-card {
+    background-color: var(--secondary-color);
+    border-radius: 10px;
+    padding: 1rem;
+}
+
+.stat-value {
+    margin: 0;
+    font-size: 2rem;
+    font-weight: bold;
+    color: var(--text-primary-color);
+}
+
+/* ==============================
+    FOOTER
+    ============================== */   
+
+footer {
+    background-color: var(--primary-color);
+    color: var(--text-primary-color);
+    text-align: center;
+    padding: 1rem 2rem;
+    border-top: 1px solid #d9d9d9;
+    font-size: 0.9rem;
+}
+
+/* ==============================
+    MEDIA QUERIES
+    ============================== */   
+
+@media (max-width: 768px) {
+    main {
+        padding: 1rem;
+    }   
+    .task-layout {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    #stats-panel {
+        width: 100%;
+    }
+
+    .task-filters {
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    #new-task-form {
+        grid-template-columns: 1fr;
+    }
+
+  
+
+}
