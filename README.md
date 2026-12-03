@@ -12,6 +12,8 @@ Aplicación de gestión de tareas desarrollada con HTML, CSS y JavaScript.
 - HTML5
 - CSS3
 - JavaScript
+- Tailwind CSS
+- Vite
 - Git
 - Vercel
 ## Wireframe
