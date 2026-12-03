@@ -40,10 +40,10 @@
                         <p id="empty-state" role="status">No hay tareas para mostrar. Añade una nueva tarea para comenzar.</p>
                         <ul id="tasks" class="m-0 list-none p-0"></ul>
                         <template id="task-template">
-                            <li class="task-item">
-                                <label>
-                                    <input type="checkbox" class="task-complete focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus" data-action="toggle">
-                                    <span class="task-name"></span>
+                            <li class="task-item flex items-center justify-between gap-4 border-b border-[#e5e5e5] py-3">
+                                <label class="flex min-w-0 items-center gap-3">
+                                    <input type="checkbox" class="task-complete size-5 shrink-0 accent-primary focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus" data-action="toggle">
+                                    <span class="task-name min-w-0 break-words"></span>
                                 </label>
                                 <button type="button" class="task-delete cursor-pointer rounded-lg border-0 bg-primary px-4 py-3 text-text-primary transition-all duration-200 hover:-translate-y-[2px] hover:bg-[#b8c2a8] hover:opacity-90 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus" data-action="delete">Eliminar</button>
                             </li>
