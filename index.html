@@ -4,73 +4,80 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>TaskFlow | Gestor de tareas</title>
-        <link rel="stylesheet" href="css/styles.css">
     </head>
-    <body>
-        <header>
-            <div class="brand">
-                <img src="assets/img/logo.png" alt="" width="40" height="40">
-                <span>TaskFlow</span>
+    <body class="m-0 flex min-h-screen flex-col bg-background font-sans text-base leading-normal text-text-primary">
+        <header class="border-b border-[#d9d9d9] bg-primary py-4 text-text-primary">
+            <div class="mx-auto w-full max-w-[1200px] px-4 min-[769px]:px-8">
+                <div class="m-0 flex items-center gap-3 text-2xl">
+                    <img src="/src/assets/img/logo.png" alt="" width="50" height="50">
+                    <div class="flex flex-col">
+                        <span class="text-[2rem] font-bold leading-none">TaskFlow</span>
+                        <p class="mt-[0.1rem] text-base text-text-secondary">Organiza tus tareas</p>
+                    </div>
+                </div>
             </div>
-            <p>Organiza tus tareas</p>
         </header>
-        <main>
-            <h1>Mis tareas</h1>
-            <p>Bienvenido a TaskFlow. Añade, organiza y completa tus tareas.</p>
-            <section id="task-form" aria-labelledby="form-label">
-                <h2 id="form-label">Nueva Tarea</h2>
-                <form id="new-task-form">
-                    <label for="task-name">Nombre de la tarea</label>
-                    <input type="text" id="task-name" name="task" placeholder="¿Qué necesitas hacer?" required>
-                    <button type="submit">Añadir</button>
-                </form>
-            </section>
-            <section id="task-list" aria-labelledby="list-label">
-                <h2 id="list-label">Lista de Tareas</h2>
-                <div class="task-filters" role="group" aria-label="Filtros de tareas">
-                    <button type="button" data-filter="all" aria-pressed="true">Todas</button>
-                    <button type="button" data-filter="pending" aria-pressed="false">Pendientes</button>
-                    <button type="button" data-filter="completed" aria-pressed="false">Completadas</button>
+        <main class="mx-auto w-full max-w-[1200px] flex-1 px-4 py-8 min-[769px]:px-8 max-[769px]:py-4">
+            <h1 class="text-3xl font-bold">Mis tareas</h1>
+            <p class="mt-2 mb-8">Bienvenido a TaskFlow. Añade, organiza y completa tu día.</p>
+            <div class="flex flex-col gap-8 min-[769px]:flex-row min-[769px]:items-start">
+                <div class="flex min-w-0 flex-1 flex-col gap-6">
+                    <section id="task-form" class="rounded-xl bg-surface p-6 shadow-[0_2px_10px_rgba(0,0,0,0.1)]" aria-labelledby="form-label">
+                        <h2 id="form-label" class="mb-6 text-2xl font-bold">Nueva Tarea</h2>
+                        <form id="new-task-form" class="grid grid-cols-1 gap-2 min-[769px]:grid-cols-[minmax(0,1fr)_auto]">
+                            <label for="task-name" class="min-[769px]:col-span-2">Nombre de la tarea</label>
+                            <input type="text" id="task-name" name="task" placeholder="¿Qué necesitas hacer?" required class="rounded-lg border border-[#d9d9d9] px-3 py-3 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus">
+                            <button type="submit" class="cursor-pointer rounded-lg border-0 bg-primary px-4 py-3 text-text-primary transition-all duration-200 hover:-translate-y-[2px] hover:bg-[#b8c2a8] hover:opacity-90 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus">Añadir</button>
+                        </form>
+                    </section>
+                    <section id="task-list" class="rounded-xl bg-surface p-6 shadow-[0_2px_10px_rgba(0,0,0,0.1)]" aria-labelledby="list-label">
+                        <h2 id="list-label" class="mb-6 text-2xl font-bold">Lista de Tareas</h2>
+                        <div class="mb-4 flex gap-4 max-[769px]:flex-wrap" role="group" aria-label="Filtros de tareas">
+                            <button type="button" data-filter="all" aria-pressed="true" class="cursor-pointer rounded-lg border border-[#B8B8B8] bg-surface px-4 py-3 text-text-primary transition-all duration-200 hover:-translate-y-[2px] hover:bg-[#b8c2a8] hover:opacity-90 aria-pressed:bg-primary aria-pressed:font-semibold aria-pressed:hover:bg-primary focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus">Todas</button>
+                            <button type="button" data-filter="pending" aria-pressed="false" class="cursor-pointer rounded-lg border border-[#B8B8B8] bg-surface px-4 py-3 text-text-primary transition-all duration-200 hover:-translate-y-[2px] hover:bg-[#b8c2a8] hover:opacity-90 aria-pressed:bg-primary aria-pressed:font-semibold aria-pressed:hover:bg-primary focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus">Pendientes</button>
+                            <button type="button" data-filter="completed" aria-pressed="false" class="cursor-pointer rounded-lg border border-[#B8B8B8] bg-surface px-4 py-3 text-text-primary transition-all duration-200 hover:-translate-y-[2px] hover:bg-[#b8c2a8] hover:opacity-90 aria-pressed:bg-primary aria-pressed:font-semibold aria-pressed:hover:bg-primary focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus">Completadas</button>
+                        </div>
+                        <p id="empty-state" role="status">No hay tareas para mostrar. Añade una nueva tarea para comenzar.</p>
+                        <ul id="tasks" class="m-0 list-none p-0"></ul>
+                        <template id="task-template">
+                            <li class="task-item">
+                                <label>
+                                    <input type="checkbox" class="task-complete focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus" data-action="toggle">
+                                    <span class="task-name"></span>
+                                </label>
+                                <button type="button" class="task-delete cursor-pointer rounded-lg border-0 bg-primary px-4 py-3 text-text-primary transition-all duration-200 hover:-translate-y-[2px] hover:bg-[#b8c2a8] hover:opacity-90 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus" data-action="delete">Eliminar</button>
+                            </li>
+                        </template>
+                    </section>
                 </div>
-                <p id="empty-state" role="status">No hay tareas para mostrar. Añade una nueva tarea para comenzar.</p>
-                <ul id="tasks"></ul>
-                <template id="task-template">
-                    <li class="task-item">
-                        <label>
-                            <input type="checkbox" class="task-complete" data-action="toggle">
-                            <span class="task-name"></span>
-                        </label>
-                        <button type="button" class="task-delete" data-action="delete">Eliminar</button>
-                    </li>
-                </template>
-            </section>
-            <aside id="stats-panel" aria-labelledby="stats-label">
-                <h2 id="stats-label">Estadísticas</h2>
-                <p>Resumen en tiempo real</p>  
-                <div class="stats-grid">
-                    <dl class="stat-card">
-                        <dt class="stat-label">Tareas Totales</dt>
-                        <dd id="total-tasks" class="stat-value">0</dd>
-                    </dl>
-                    <dl class="stat-card">
-                        <dt class="stat-label">Pendientes</dt>
-                        <dd id="pending-tasks" class="stat-value">0</dd>
-                    </dl>
-                    <dl class="stat-card">
-                        <dt class="stat-label">Completadas</dt>
-                        <dd id="completed-tasks" class="stat-value">0</dd>
-                    </dl>
-                </div>
-                <section class="progress-section" aria-labelledby="progress-label">
-                    <h3 id="progress-label">Progreso</h3>
-                    <progress id="progress-bar" value="0" max="100" aria-labelledby="progress-label"></progress>
-                    <span id="progress-percentage">0%</span>
-                </section>
-            </aside>
+                <aside id="stats-panel" class="w-full shrink-0 rounded-xl bg-surface p-6 shadow-[0_2px_10px_rgba(0,0,0,0.1)] min-[769px]:w-[280px]" aria-labelledby="stats-label">
+                    <h2 id="stats-label" class="mb-6 text-2xl font-bold">Estadísticas</h2>
+                    <p>Resumen en tiempo real</p>  
+                    <div class="grid gap-4">
+                        <dl class="rounded-[10px] bg-secondary p-4">
+                            <dt class="stat-label">Tareas Totales</dt>
+                            <dd id="total-tasks" class="m-0 text-4xl font-bold text-text-primary">0</dd>
+                        </dl>
+                        <dl class="rounded-[10px] bg-secondary p-4">
+                            <dt class="stat-label">Pendientes</dt>
+                            <dd id="pending-tasks" class="m-0 text-4xl font-bold text-text-primary">0</dd>
+                        </dl>
+                        <dl class="rounded-[10px] bg-secondary p-4">
+                            <dt class="stat-label">Completadas</dt>
+                            <dd id="completed-tasks" class="m-0 text-4xl font-bold text-text-primary">0</dd>
+                        </dl>
+                    </div>
+                    <section class="mt-6" aria-labelledby="progress-label">
+                        <h3 id="progress-label" class="text-lg font-bold">Progreso</h3>
+                        <progress id="progress-bar" value="0" max="100" class="w-full" aria-labelledby="progress-label"></progress>
+                        <span id="progress-percentage">0%</span>
+                    </section>
+                </aside>
+            </div>
         </main>
-        <footer>
+        <footer class="mt-8 border-t border-[#d9d9d9] bg-primary px-8 py-4 text-center text-[0.9rem] text-text-primary">
             <p>&copy; 2026 TaskFlow. Todos los derechos reservados.</p>
         </footer>
-        <script src="js/app.js"></script>
+        <script type="module" src="/src/main.js"></script>
     </body>
 </html> 
