@@ -24,17 +24,29 @@ export function renderTasks(tasks, filter) {
   // Se construyen las filas antes de reemplazar el contenido de la lista.
   const fragment = document.createDocumentFragment();
 
-  for (const task of visibleTasks) {
+  for (const [index, task] of visibleTasks.entries()) {
     const taskItem = templateItem.cloneNode(true);
     taskItem.dataset.taskId = task.id;
+    // El arrastre solo está disponible cuando se muestra la lista completa.
+    taskItem.draggable = filter === "all";
+    taskItem.classList.toggle("cursor-grab", filter === "all");
 
     const taskName = taskItem.querySelector(".task-name");
     const taskCheckbox = taskItem.querySelector('[data-action="toggle"]');
+    const deleteButton = taskItem.querySelector('[data-action="delete"]');
+    const moveUpButton = taskItem.querySelector('[data-action="move-up"]');
+    const moveDownButton = taskItem.querySelector('[data-action="move-down"]');
 
     taskName.textContent = task.name;
     taskName.classList.toggle("line-through", task.completed);
     taskName.classList.toggle("text-text-secondary", task.completed);
     taskCheckbox.checked = task.completed;
+    deleteButton.setAttribute("aria-label", `Eliminar tarea: ${task.name}`);
+    // Subir y Bajar permiten ordenar sin arrastrar y respetan los límites de la lista.
+    moveUpButton.disabled = filter !== "all" || index === 0;
+    moveDownButton.disabled = filter !== "all" || index === visibleTasks.length - 1;
+    moveUpButton.setAttribute("aria-label", `Subir tarea: ${task.name}`);
+    moveDownButton.setAttribute("aria-label", `Bajar tarea: ${task.name}`);
 
     fragment.append(taskItem);
   }
