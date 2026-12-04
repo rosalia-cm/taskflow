@@ -16,6 +16,24 @@ function saveAndRender(nextTasks) {
   renderTasks(tasks, activeFilter);
 }
 
+function moveTask(taskId, targetTaskId, afterTarget) {
+  // Cambia la posición de una tarea y guarda el nuevo orden.
+  // El orden se cambia en la vista completa para no desplazar tareas ocultas por un filtro.
+  if (activeFilter !== "all") return;
+
+  const nextTasks = [...tasks];
+  const taskIndex = nextTasks.findIndex((task) => task.id === taskId);
+  if (taskIndex === -1) return;
+
+  const [task] = nextTasks.splice(taskIndex, 1);
+  const targetIndex = nextTasks.findIndex((currentTask) => currentTask.id === targetTaskId);
+  if (targetIndex === -1) return;
+
+  nextTasks.splice(targetIndex + (afterTarget ? 1 : 0), 0, task);
+  saveAndRender(nextTasks);
+  focusTaskAt(nextTasks.findIndex((currentTask) => currentTask.id === taskId));
+}
+
 // El filtro cambia lo que se muestra, pero conserva todas las tareas.
 filterButtons.forEach((button) => {
   button.addEventListener("click", () => {
@@ -68,6 +86,23 @@ taskList.addEventListener("change", (event) => {
 
 taskList.addEventListener("click", (event) => {
   const target = event.target;
+  // Subir y Bajar ofrecen una alternativa al arrastre con ratón.
+  const moveButton = target.closest('[data-action="move-up"], [data-action="move-down"]');
+  if (moveButton) {
+    const taskItem = moveButton.closest("[data-task-id]");
+    const taskIndex = tasks.findIndex((task) => task.id === taskItem.dataset.taskId);
+    const direction = moveButton.dataset.action === "move-up" ? -1 : 1;
+    const targetIndex = taskIndex + direction;
+    if (targetIndex < 0 || targetIndex >= tasks.length) return;
+
+    moveTask(
+      taskItem.dataset.taskId,
+      tasks[targetIndex].id,
+      moveButton.dataset.action === "move-down",
+    );
+    return;
+  }
+
   const deleteButton = target.closest('[data-action="delete"]');
   if (!deleteButton) return;
 
@@ -80,6 +115,44 @@ taskList.addEventListener("click", (event) => {
   const nextTaskIndex = Math.min(taskIndex, taskList.children.length - 1);
   if (!focusTaskAt(nextTaskIndex)) {
     taskNameInput.focus();
+  }
+});
+
+taskList.addEventListener("dragstart", (event) => {
+  const taskItem = event.target.closest("[data-task-id]");
+  if (activeFilter !== "all" || !taskItem) return;
+
+  // DataTransfer lleva el ID de la tarea hasta el evento de soltar.
+  event.dataTransfer.setData("text/plain", taskItem.dataset.taskId);
+  event.dataTransfer.effectAllowed = "move";
+  taskItem.classList.add("opacity-50");
+});
+
+taskList.addEventListener("dragover", (event) => {
+  if (activeFilter !== "all" || !event.target.closest("[data-task-id]")) return;
+
+  // Evita el comportamiento por defecto y permite soltar sobre otra tarea.
+  event.preventDefault();
+  event.dataTransfer.dropEffect = "move";
+});
+
+taskList.addEventListener("drop", (event) => {
+  const targetItem = event.target.closest("[data-task-id]");
+  const taskId = event.dataTransfer.getData("text/plain");
+  if (activeFilter !== "all" || !taskId || !targetItem || taskId === targetItem.dataset.taskId) return;
+
+  event.preventDefault();
+  // La mitad de la fila indica si la tarea va antes o después de la seleccionada.
+  const targetBounds = targetItem.getBoundingClientRect();
+  const afterTarget = event.clientY > targetBounds.top + targetBounds.height / 2;
+  moveTask(taskId, targetItem.dataset.taskId, afterTarget);
+});
+
+taskList.addEventListener("dragend", (event) => {
+  const taskItem = event.target.closest("[data-task-id]");
+  if (taskItem) {
+    // Quita la opacidad temporal aunque se cancele el arrastre.
+    taskItem.classList.remove("opacity-50");
   }
 });
 

@@ -7,17 +7,17 @@
     </head>
     <body class="m-0 flex min-h-screen flex-col bg-background font-sans text-base leading-normal text-text-primary">
         <header class="border-b border-[#d9d9d9] bg-primary py-4 text-text-primary">
-            <div class="mx-auto w-full max-w-[1200px] px-4 min-[769px]:px-8">
+            <div class="mx-auto w-full max-w-300 px-4 min-[769px]:px-8">
                 <div class="m-0 flex items-center gap-3 text-2xl">
                     <img src="/src/assets/img/logo.png" alt="" width="50" height="50">
                     <div class="flex flex-col">
                         <span class="text-[2rem] font-bold leading-none">TaskFlow</span>
-                        <p class="mt-[0.1rem] text-base text-text-secondary">Organiza tus tareas</p>
+                        <p class="mt-[0.1rem] text-base text-text-secondary ">Organiza tus tareas</p>
                     </div>
                 </div>
             </div>
         </header>
-        <main class="mx-auto w-full max-w-[1200px] flex-1 px-4 py-8 min-[769px]:px-8 max-[769px]:py-4">
+        <main class="mx-auto w-full max-w-300 flex-1 px-4 py-8 min-[769px]:px-8 max-[769px]:py-4">
             <h1 class="text-3xl font-bold">Mis tareas</h1>
             <p class="mt-2 mb-8">Bienvenido a TaskFlow. Añade, organiza y completa tu día.</p>
             <div class="flex flex-col gap-8 min-[769px]:flex-row min-[769px]:items-start">
@@ -27,30 +27,35 @@
                         <form id="new-task-form" class="grid grid-cols-1 gap-2 min-[769px]:grid-cols-[minmax(0,1fr)_auto]">
                             <label for="task-name" class="min-[769px]:col-span-2">Nombre de la tarea</label>
                             <input type="text" id="task-name" name="task" placeholder="¿Qué necesitas hacer?" required class="rounded-lg border border-[#d9d9d9] px-3 py-3 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus">
-                            <button type="submit" class="cursor-pointer rounded-lg border-0 bg-primary px-4 py-3 text-text-primary transition-all duration-200 hover:-translate-y-[2px] hover:bg-[#b8c2a8] hover:opacity-90 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus">Añadir</button>
+                            <button type="submit" class="cursor-pointer rounded-lg border-0 bg-primary px-4 py-3 text-text-primary transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#b8c2a8] hover:opacity-90 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus">Añadir</button>
                         </form>
                     </section>
                     <section id="task-list" class="rounded-xl bg-surface p-6 shadow-[0_2px_10px_rgba(0,0,0,0.1)]" aria-labelledby="list-label">
                         <h2 id="list-label" class="mb-6 text-2xl font-bold">Lista de Tareas</h2>
                         <div class="mb-4 flex gap-4 max-[769px]:flex-wrap" role="group" aria-label="Filtros de tareas">
-                            <button type="button" data-filter="all" aria-pressed="true" class="cursor-pointer rounded-lg border border-[#B8B8B8] bg-surface px-4 py-3 text-text-primary transition-all duration-200 hover:-translate-y-[2px] hover:bg-[#b8c2a8] hover:opacity-90 aria-pressed:bg-primary aria-pressed:font-semibold aria-pressed:hover:bg-primary focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus">Todas</button>
-                            <button type="button" data-filter="pending" aria-pressed="false" class="cursor-pointer rounded-lg border border-[#B8B8B8] bg-surface px-4 py-3 text-text-primary transition-all duration-200 hover:-translate-y-[2px] hover:bg-[#b8c2a8] hover:opacity-90 aria-pressed:bg-primary aria-pressed:font-semibold aria-pressed:hover:bg-primary focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus">Pendientes</button>
-                            <button type="button" data-filter="completed" aria-pressed="false" class="cursor-pointer rounded-lg border border-[#B8B8B8] bg-surface px-4 py-3 text-text-primary transition-all duration-200 hover:-translate-y-[2px] hover:bg-[#b8c2a8] hover:opacity-90 aria-pressed:bg-primary aria-pressed:font-semibold aria-pressed:hover:bg-primary focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus">Completadas</button>
+                            <button type="button" data-filter="all" aria-pressed="true" class="cursor-pointer rounded-lg border border-[#B8B8B8] bg-surface px-4 py-3 text-text-primary transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#b8c2a8] hover:opacity-90 aria-pressed:bg-primary aria-pressed:font-semibold aria-pressed:hover:bg-primary focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus">Todas</button>
+                            <button type="button" data-filter="pending" aria-pressed="false" class="cursor-pointer rounded-lg border border-[#B8B8B8] bg-surface px-4 py-3 text-text-primary transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#b8c2a8] hover:opacity-90 aria-pressed:bg-primary aria-pressed:font-semibold aria-pressed:hover:bg-primary focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus">Pendientes</button>
+                            <button type="button" data-filter="completed" aria-pressed="false" class="cursor-pointer rounded-lg border border-[#B8B8B8] bg-surface px-4 py-3 text-text-primary transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#b8c2a8] hover:opacity-90 aria-pressed:bg-primary aria-pressed:font-semibold aria-pressed:hover:bg-primary focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus">Completadas</button>
                         </div>
-                        <p id="empty-state" role="status">No hay tareas para mostrar. Añade una nueva tarea para comenzar.</p>
+                        <p class="mb-4 text-sm text-text-secondary">Ordena las tareas en el filtro Todas arrastrándolas o usando Subir y Bajar.</p>
+                        <p id="empty-state" role="status" class="text-[#D32F2F]">No hay tareas para mostrar. Añade una nueva tarea para comenzar.</p>
                         <ul id="tasks" class="m-0 list-none p-0"></ul>
                         <template id="task-template">
                             <li class="task-item flex items-center justify-between gap-4 border-b border-[#e5e5e5] py-3">
                                 <label class="flex min-w-0 items-center gap-3">
                                     <input type="checkbox" class="task-complete size-5 shrink-0 accent-primary focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus" data-action="toggle">
-                                    <span class="task-name min-w-0 break-words"></span>
+                                    <span class="task-name min-w-0 wrap-break-word"></span>
                                 </label>
-                                <button type="button" class="task-delete cursor-pointer rounded-lg border-0 bg-primary px-4 py-3 text-text-primary transition-all duration-200 hover:-translate-y-[2px] hover:bg-[#b8c2a8] hover:opacity-90 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus" data-action="delete">Eliminar</button>
+                                <div class="flex shrink-0 gap-2">
+                                    <button type="button" class="cursor-pointer rounded-lg border-0 bg-primary px-3 py-2 text-text-primary transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#b8c2a8] hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus" data-action="move-up">Subir</button>
+                                    <button type="button" class="cursor-pointer rounded-lg border-0 bg-primary px-3 py-2 text-text-primary transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#b8c2a8] hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus" data-action="move-down">Bajar</button>
+                                    <button type="button" class="task-delete cursor-pointer rounded-lg border-0 bg-primary px-4 py-3 text-text-primary transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#b8c2a8] hover:opacity-90 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus" data-action="delete">Eliminar</button>
+                                </div>
                             </li>
                         </template>
                     </section>
                 </div>
-                <aside id="stats-panel" class="w-full shrink-0 rounded-xl bg-surface p-6 shadow-[0_2px_10px_rgba(0,0,0,0.1)] min-[769px]:w-[280px]" aria-labelledby="stats-label">
+                <aside id="stats-panel" class="w-full shrink-0 rounded-xl bg-surface p-6 shadow-[0_2px_10px_rgba(0,0,0,0.1)] min-[769px]:w-70" aria-labelledby="stats-label">
                     <h2 id="stats-label" class="mb-6 text-2xl font-bold">Estadísticas</h2>
                     <p>Resumen en tiempo real</p>  
                     <div class="grid gap-4">
