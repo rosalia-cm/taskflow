@@ -32,24 +32,37 @@
                     </section>
                     <section id="task-list" class="rounded-xl bg-surface p-6 shadow-[0_2px_10px_rgba(0,0,0,0.1)]" aria-labelledby="list-label">
                         <h2 id="list-label" class="mb-6 text-2xl font-bold">Lista de Tareas</h2>
-                        <div class="mb-4 flex gap-4 max-[769px]:flex-wrap" role="group" aria-label="Filtros de tareas">
-                            <button type="button" data-filter="all" aria-pressed="true" class="cursor-pointer rounded-lg border border-[#B8B8B8] bg-surface px-4 py-3 text-text-primary transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#b8c2a8] hover:opacity-90 aria-pressed:bg-primary aria-pressed:font-semibold aria-pressed:hover:bg-primary focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus">Todas</button>
-                            <button type="button" data-filter="pending" aria-pressed="false" class="cursor-pointer rounded-lg border border-[#B8B8B8] bg-surface px-4 py-3 text-text-primary transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#b8c2a8] hover:opacity-90 aria-pressed:bg-primary aria-pressed:font-semibold aria-pressed:hover:bg-primary focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus">Pendientes</button>
-                            <button type="button" data-filter="completed" aria-pressed="false" class="cursor-pointer rounded-lg border border-[#B8B8B8] bg-surface px-4 py-3 text-text-primary transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#b8c2a8] hover:opacity-90 aria-pressed:bg-primary aria-pressed:font-semibold aria-pressed:hover:bg-primary focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus">Completadas</button>
+                        <div class="mb-4 flex flex-col gap-4">
+                            <div role="search">
+                                <label for="task-search" class="mb-2 block">Buscar tareas</label>
+                                <input type="search" id="task-search" placeholder="Por ejemplo: presu" autocomplete="off" class="w-full rounded-lg border border-[#d9d9d9] px-3 py-3 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus">
+                            </div>
+                            <div>
+                                <p id="filter-label" class="mb-2">Mostrar tareas</p>
+                                <div class="grid grid-cols-3 gap-2 min-[769px]:gap-4" role="group" aria-labelledby="filter-label">
+                                    <button type="button" data-filter="all" aria-pressed="true" class="w-full cursor-pointer rounded-lg border border-[#B8B8B8] bg-surface px-1 py-3 text-center text-sm text-text-primary min-[769px]:px-4 min-[769px]:text-base transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#b8c2a8] hover:opacity-90 aria-pressed:bg-primary aria-pressed:font-semibold aria-pressed:hover:bg-primary focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus">Todas</button>
+                                    <button type="button" data-filter="pending" aria-pressed="false" class="w-full cursor-pointer rounded-lg border border-[#B8B8B8] bg-surface px-1 py-3 text-center text-sm text-text-primary min-[769px]:px-4 min-[769px]:text-base transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#b8c2a8] hover:opacity-90 aria-pressed:bg-primary aria-pressed:font-semibold aria-pressed:hover:bg-primary focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus">Pendientes</button>
+                                    <button type="button" data-filter="completed" aria-pressed="false" class="w-full cursor-pointer rounded-lg border border-[#B8B8B8] bg-surface px-1 py-3 text-center text-sm text-text-primary min-[769px]:px-4 min-[769px]:text-base transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#b8c2a8] hover:opacity-90 aria-pressed:bg-primary aria-pressed:font-semibold aria-pressed:hover:bg-primary focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus">Completadas</button>
+                                </div>
+                            </div>
+                            <button type="button" id="sort-alphabetically" aria-pressed="false" class="w-fit cursor-pointer rounded-lg border border-[#B8B8B8] bg-surface px-4 py-3 text-text-primary transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#b8c2a8] hover:opacity-90 aria-pressed:bg-primary aria-pressed:font-semibold aria-pressed:hover:bg-primary focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus">Ordenar A-Z</button>
                         </div>
-                        <p class="mb-4 text-sm text-text-secondary">Ordena las tareas en el filtro Todas arrastrándolas o usando Subir y Bajar.</p>
+                        <p class="mb-4 text-sm text-text-secondary">Ordena las tareas en el filtro Todas arrastrándolas o usando Subir y Bajar, cuando el buscador está vacío.</p>
+                        <p class="mb-4 text-sm text-text-secondary">Ordenar A-Z y la búsqueda solo cambian la vista: el orden guardado se mantiene.</p>
+                        <p class="mb-4 text-sm text-text-secondary">Para cambiar un nombre, usa Editar o haz doble clic en el texto: Enter guarda y Escape cancela.</p>
                         <p id="empty-state" role="status" class="text-[#D32F2F]">No hay tareas para mostrar. Añade una nueva tarea para comenzar.</p>
                         <ul id="tasks" class="m-0 list-none p-0"></ul>
                         <template id="task-template">
-                            <li class="task-item flex items-center justify-between gap-4 border-b border-[#e5e5e5] py-3">
-                                <label class="flex min-w-0 items-center gap-3">
+                            <li class="task-item flex flex-col items-stretch gap-3 border-b border-[#e5e5e5] py-3 min-[769px]:flex-row min-[769px]:flex-wrap min-[769px]:items-center min-[769px]:justify-between min-[769px]:gap-4">
+                                <label class="flex min-w-0 items-center gap-3 min-[769px]:min-w-48">
                                     <input type="checkbox" class="task-complete size-5 shrink-0 accent-primary focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus" data-action="toggle">
                                     <span class="task-name min-w-0 wrap-break-word"></span>
                                 </label>
-                                <div class="flex shrink-0 gap-2">
+                                <div class="flex shrink-0 flex-wrap gap-2">
                                     <button type="button" class="cursor-pointer rounded-lg border-0 bg-primary px-3 py-2 text-text-primary transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#b8c2a8] hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus" data-action="move-up">Subir</button>
                                     <button type="button" class="cursor-pointer rounded-lg border-0 bg-primary px-3 py-2 text-text-primary transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#b8c2a8] hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus" data-action="move-down">Bajar</button>
-                                    <button type="button" class="task-delete cursor-pointer rounded-lg border-0 bg-primary px-4 py-3 text-text-primary transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#b8c2a8] hover:opacity-90 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus" data-action="delete">Eliminar</button>
+                                    <button type="button" class="cursor-pointer rounded-lg border-0 bg-primary px-3 py-2 text-text-primary transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#b8c2a8] hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus" data-action="edit">Editar</button>
+                                    <button type="button" class="task-delete cursor-pointer rounded-lg border border-[#D32F2F] bg-surface px-3 py-2 text-[#D32F2F] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#FDECEA] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus" data-action="delete">Eliminar</button>
                                 </div>
                             </li>
                         </template>

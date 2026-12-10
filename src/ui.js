@@ -1,8 +1,15 @@
+import { canReorderView, tasksForView } from "./task.js";
+
+/**
+ * @typedef {import("./task.js").Task} Task
+ */
+
 const taskList = document.querySelector("#tasks");
 const taskTemplate = document.querySelector("#task-template");
 const emptyState = document.querySelector("#empty-state");
-const templateItem = taskTemplate.content.firstElementChild;
+const templateItem = taskTemplate ? taskTemplate.content.firstElementChild : null;
 const filterButtons = document.querySelectorAll("[data-filter]");
+const sortAlphabeticallyButton = document.querySelector("#sort-alphabetically");
 const totalTasks = document.querySelector("#total-tasks");
 const pendingTasks = document.querySelector("#pending-tasks");
 const completedTasks = document.querySelector("#completed-tasks");
@@ -11,40 +18,53 @@ const progressPercentage = document.querySelector("#progress-percentage");
 
 export { taskList };
 
-export function renderTasks(tasks, filter) {
+/**
+ * Pinta la lista ya filtrada por tasksForView y actualiza las estadísticas.
+ * @param {Task[]} tasks
+ * @param {string} filter
+ * @param {boolean} sortAlphabetically
+ * @param {string} searchText
+ * @returns {void}
+ */
+export function renderTasks(tasks, filter, sortAlphabetically = false, searchText = "") {
+  if (!taskList || !templateItem) return;
+
   // Las estadísticas usan todas las tareas; el filtro solo afecta a la lista visible.
   const completedCount = tasks.filter((task) => task.completed).length;
   const pendingCount = tasks.length - completedCount;
   const progress = tasks.length === 0 ? 0 : Math.round((completedCount / tasks.length) * 100);
-  const visibleTasks = tasks.filter((task) => {
-    if (filter === "pending") return !task.completed;
-    if (filter === "completed") return task.completed;
-    return true;
-  });
+  const tasksToShow = tasksForView(tasks, filter, searchText, sortAlphabetically);
+  const canReorder = canReorderView(filter, sortAlphabetically, searchText);
+  const searchQuery = searchText.trim();
   // Se construyen las filas antes de reemplazar el contenido de la lista.
   const fragment = document.createDocumentFragment();
 
-  for (const [index, task] of visibleTasks.entries()) {
+  for (const [index, task] of tasksToShow.entries()) {
     const taskItem = templateItem.cloneNode(true);
     taskItem.dataset.taskId = task.id;
     // El arrastre solo está disponible cuando se muestra la lista completa.
-    taskItem.draggable = filter === "all";
-    taskItem.classList.toggle("cursor-grab", filter === "all");
+    taskItem.draggable = canReorder;
+    taskItem.classList.toggle("cursor-grab", canReorder);
 
     const taskName = taskItem.querySelector(".task-name");
     const taskCheckbox = taskItem.querySelector('[data-action="toggle"]');
     const deleteButton = taskItem.querySelector('[data-action="delete"]');
+    const editButton = taskItem.querySelector('[data-action="edit"]');
     const moveUpButton = taskItem.querySelector('[data-action="move-up"]');
     const moveDownButton = taskItem.querySelector('[data-action="move-down"]');
+    if (!taskName || !taskCheckbox || !deleteButton || !editButton || !moveUpButton || !moveDownButton) {
+      continue;
+    }
 
     taskName.textContent = task.name;
     taskName.classList.toggle("line-through", task.completed);
     taskName.classList.toggle("text-text-secondary", task.completed);
     taskCheckbox.checked = task.completed;
+    editButton.setAttribute("aria-label", `Editar tarea: ${task.name}`);
     deleteButton.setAttribute("aria-label", `Eliminar tarea: ${task.name}`);
     // Subir y Bajar permiten ordenar sin arrastrar y respetan los límites de la lista.
-    moveUpButton.disabled = filter !== "all" || index === 0;
-    moveDownButton.disabled = filter !== "all" || index === visibleTasks.length - 1;
+    moveUpButton.disabled = !canReorder || index === 0;
+    moveDownButton.disabled = !canReorder || index === tasksToShow.length - 1;
     moveUpButton.setAttribute("aria-label", `Subir tarea: ${task.name}`);
     moveDownButton.setAttribute("aria-label", `Bajar tarea: ${task.name}`);
 
@@ -52,10 +72,12 @@ export function renderTasks(tasks, filter) {
   }
 
   taskList.replaceChildren(fragment);
-  emptyState.hidden = visibleTasks.length > 0;
-  if (visibleTasks.length === 0) {
+  emptyState.hidden = tasksToShow.length > 0;
+  if (tasksToShow.length === 0) {
     if (tasks.length === 0) {
       emptyState.textContent = "No hay tareas para mostrar. Añade una nueva tarea para comenzar.";
+    } else if (searchQuery !== "") {
+      emptyState.textContent = "Ninguna tarea coincide con la búsqueda.";
     } else if (filter === "pending") {
       emptyState.textContent = "No hay tareas pendientes.";
     } else {
@@ -66,6 +88,7 @@ export function renderTasks(tasks, filter) {
   filterButtons.forEach((button) => {
     button.setAttribute("aria-pressed", String(button.dataset.filter === filter));
   });
+  sortAlphabeticallyButton.setAttribute("aria-pressed", String(sortAlphabetically));
 
   totalTasks.textContent = tasks.length;
   pendingTasks.textContent = pendingCount;
@@ -74,8 +97,13 @@ export function renderTasks(tasks, filter) {
   progressPercentage.textContent = `${progress}%`;
 }
 
+/**
+ * Pone el foco en el checkbox de la fila indicada. Si no existe, devuelve false.
+ * @param {number} index
+ * @returns {boolean}
+ */
 export function focusTaskAt(index) {
-  if (index < 0) {
+  if (!taskList || index < 0) {
     return false;
   }
 
