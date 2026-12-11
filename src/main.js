@@ -1,14 +1,15 @@
 import "./styles.css";
+import { createTask, deleteTask, fetchTasks, reorderTasks, updateTask } from "./api/client.js";
+import { canReorderView, moveTaskBeforeOrAfter } from "./task.js";
 import {
-  canReorderView,
-  createTask,
-  moveTaskBeforeOrAfter,
-  removeTask,
-  renameTask,
-  toggleTaskCompletion,
-} from "./task.js";
-import { loadTasks, saveTasks } from "./storage.js";
-import { focusTaskAt, renderTasks, taskList } from "./ui.js";
+  clearError,
+  clearLoading,
+  focusTaskAt,
+  renderTasks,
+  showError,
+  showLoading,
+  taskList,
+} from "./ui.js";
 
 /**
  * @typedef {import("./task.js").Task} Task
@@ -16,13 +17,16 @@ import { focusTaskAt, renderTasks, taskList } from "./ui.js";
 
 const form = document.querySelector("#new-task-form");
 const taskNameInput = document.querySelector("#task-name");
+const submitButton = form ? form.querySelector("button[type='submit']") : null;
 const filterButtons = document.querySelectorAll("[data-filter]");
-let tasks = loadTasks();
+let tasks = [];
 let activeFilter = "all";
 let sortAlphabetically = false;
 let searchText = "";
 // Evita que el blur de Escape o de un guardado vuelva a guardar la misma edición.
 let editActionInProgress = false;
+// Una sola petición a la vez: el formulario no vuelve a enviarse mientras viaja.
+let requestInProgress = false;
 const sortAlphabeticallyButton = document.querySelector("#sort-alphabetically");
 const searchInput = document.querySelector("#task-search");
 // Sin estos nodos no se registran eventos: un querySelector null no tiene addEventListener.
@@ -39,14 +43,77 @@ function renderCurrentView() {
 }
 
 /**
- * Guarda los cambios y vuelve a dibujar la lista con el filtro y el orden activos.
- * @param {Task[]} nextTasks
+ * @param {boolean} disabled
  * @returns {void}
  */
-function saveAndRender(nextTasks) {
-  saveTasks(nextTasks);
-  tasks = nextTasks;
-  renderCurrentView();
+function setSubmitDisabled(disabled) {
+  if (!submitButton) return;
+
+  submitButton.disabled = disabled;
+}
+
+/**
+ * El fallo de red de fetch es un TypeError. El resto llega con el texto del API.
+ * @param {unknown} error
+ * @returns {string}
+ */
+function messageFromError(error) {
+  if (error instanceof TypeError) {
+    return "No se ha podido conectar con el servidor.";
+  }
+
+  if (error instanceof Error && error.message) {
+    return error.message;
+  }
+
+  return "Error interno del servidor.";
+}
+
+/**
+ * Ejecuta una petición y muestra carga o error. No cambia la lista: eso lo hace quien llama si ok es true.
+ * Si ya hay otra petición, devuelve skipped para no deshacer el cambio en curso.
+ * @template T
+ * @param {string} loadingMessage
+ * @param {() => Promise<T>} action
+ * @returns {Promise<{ok: true, value: T} | {ok: false, skipped: boolean}>}
+ */
+async function runRequest(loadingMessage, action) {
+  if (requestInProgress) {
+    return { ok: false, skipped: true };
+  }
+
+  requestInProgress = true;
+  clearError();
+  showLoading(loadingMessage);
+  setSubmitDisabled(true);
+
+  try {
+    const value = await action();
+    clearLoading();
+    return { ok: true, value };
+  } catch (error) {
+    clearLoading();
+    showError(messageFromError(error));
+    return { ok: false, skipped: false };
+  } finally {
+    requestInProgress = false;
+    setSubmitDisabled(false);
+  }
+}
+
+/**
+ * Si la petición falló de verdad, vuelve a pintar la lista que sigue en memoria.
+ * @param {{ok: boolean, skipped?: boolean}} result
+ * @returns {boolean}
+ */
+function keepPreviousTasks(result) {
+  if (result.ok) return false;
+
+  if (!result.skipped) {
+    renderCurrentView();
+  }
+
+  return true;
 }
 
 /**
@@ -65,14 +132,21 @@ function canReorderTasks() {
  * @param {boolean} placeAfter True si la tarea queda después del destino.
  * @returns {void}
  */
-function moveTask(taskId, targetTaskId, placeAfter) {
+async function moveTask(taskId, targetTaskId, placeAfter) {
   if (!canReorderTasks()) return;
 
   const updatedTasks = moveTaskBeforeOrAfter(tasks, taskId, targetTaskId, placeAfter);
   if (updatedTasks === tasks) return;
 
-  saveAndRender(updatedTasks);
-  focusTaskAt(updatedTasks.findIndex((task) => task.id === taskId));
+  const focusIndex = updatedTasks.findIndex((task) => task.id === taskId);
+  const result = await runRequest("Guardando el orden…", () =>
+    reorderTasks(updatedTasks.map((task) => task.id)),
+  );
+  if (keepPreviousTasks(result)) return;
+
+  tasks = result.value;
+  renderCurrentView();
+  focusTaskAt(focusIndex);
 }
 
 if (pageIsReady) {
@@ -97,8 +171,8 @@ if (pageIsReady) {
   });
 
   // El formulario añade una nueva tarea al final de la lista.
-  form.addEventListener("submit", (event) => {
-    event.preventDefault(); 
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
 
     const name = taskNameInput.value.trim();
     if (!name) {
@@ -107,11 +181,12 @@ if (pageIsReady) {
       return;
     }
 
-    const newTask = createTask(name);
-    if (!newTask) return;
-
     taskNameInput.setCustomValidity("");
-    saveAndRender([...tasks, newTask]);
+    const result = await runRequest("Guardando la tarea…", () => createTask(name));
+    if (keepPreviousTasks(result)) return;
+
+    tasks = [...tasks, result.value];
+    renderCurrentView();
     form.reset();
     taskNameInput.focus();
   });
@@ -220,7 +295,7 @@ function cancelEditing(input, moveFocusToTask) {
  * @param {boolean} fromBlur True cuando el guardado llega al salir del campo.
  * @returns {void}
  */
-function saveEditing(input, fromBlur) {
+async function saveEditing(input, fromBlur) {
   if (editActionInProgress || !input.isConnected) return;
 
   const trimmedName = input.value.trim();
@@ -249,11 +324,19 @@ function saveEditing(input, fromBlur) {
   if (!taskItem || !taskItem.dataset.taskId) return;
 
   const taskId = taskItem.dataset.taskId;
-  const updatedTasks = renameTask(tasks, taskId, trimmedName);
-  if (updatedTasks === tasks) return;
 
   editActionInProgress = true;
-  saveAndRender(updatedTasks);
+  const result = await runRequest("Guardando la tarea…", () => updateTask(taskId, { name: trimmedName }));
+  if (!result.ok) {
+    if (!result.skipped) {
+      renderCurrentView();
+    }
+    editActionInProgress = false;
+    return;
+  }
+
+  tasks = tasks.map((task) => (task.id === result.value.id ? result.value : task));
+  renderCurrentView();
   editActionInProgress = false;
 
   const visibleIndex = Array.from(taskList.children).findIndex(
@@ -272,21 +355,26 @@ function saveEditing(input, fromBlur) {
 
 if (pageIsReady) {
   // Los eventos se escuchan en la lista porque sus filas se crean de nuevo al renderizar.
-  taskList.addEventListener("change", (event) => {
+  taskList.addEventListener("change", async (event) => {
     const toggleInput = event.target;
     if (toggleInput.dataset.action !== "toggle") {
       return;
     }
-  
+
     const taskItem = toggleInput.closest("[data-task-id]");
     if (!taskItem) return;
-  
+
     const taskToToggle = tasks.find((task) => task.id === taskItem.dataset.taskId);
     if (!taskToToggle) return;
-  
+
     const taskIndex = Array.from(taskList.children).indexOf(taskItem);
-    const updatedTasks = toggleTaskCompletion(tasks, taskToToggle.id, toggleInput.checked);
-    saveAndRender(updatedTasks);
+    const result = await runRequest("Guardando la tarea…", () =>
+      updateTask(taskToToggle.id, { completed: toggleInput.checked }),
+    );
+    if (keepPreviousTasks(result)) return;
+
+    tasks = tasks.map((task) => (task.id === result.value.id ? result.value : task));
+    renderCurrentView();
     // El renderizado reemplaza el checkbox; se devuelve el foco a su posición.
     if (!focusTaskAt(Math.min(taskIndex, taskList.children.length - 1))) {
       taskNameInput.focus();
@@ -334,15 +422,17 @@ function reorderFromButton(moveButton) {
  * @param {HTMLButtonElement} deleteButton
  * @returns {void}
  */
-function deleteFromButton(deleteButton) {
+async function deleteFromButton(deleteButton) {
   const taskItem = deleteButton.closest("[data-task-id]");
-  if (!taskItem) return;
+  if (!taskItem || !taskItem.dataset.taskId) return;
 
+  const taskId = taskItem.dataset.taskId;
   const taskIndex = Array.from(taskList.children).indexOf(taskItem);
-  const updatedTasks = removeTask(tasks, taskItem.dataset.taskId);
-  if (updatedTasks === tasks) return;
+  const result = await runRequest("Eliminando la tarea…", () => deleteTask(taskId));
+  if (keepPreviousTasks(result)) return;
 
-  saveAndRender(updatedTasks);
+  tasks = tasks.filter((task) => task.id !== taskId);
+  renderCurrentView();
 
   // Si no quedan filas visibles, el foco vuelve al campo para crear una tarea.
   const nextTaskIndex = Math.min(taskIndex, taskList.children.length - 1);
@@ -477,6 +567,18 @@ if (pageIsReady) {
     event.target.setCustomValidity("");
   });
   
-  // Ejecuta el renderizado inicial con el filtro activo.
+  // La lista inicial llega del API. Hasta entonces el texto de carga ya está en la página.
+  loadTasksFromServer();
+}
+
+/**
+ * Pide las tareas al arrancar. Si el servidor no responde, la lista queda vacía y se muestra el error.
+ * @returns {Promise<void>}
+ */
+async function loadTasksFromServer() {
+  const loaded = await runRequest("Cargando tareas…", fetchTasks);
+  if (loaded.ok) {
+    tasks = loaded.value;
+  }
   renderCurrentView();
 }

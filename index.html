@@ -27,7 +27,7 @@
                         <form id="new-task-form" class="grid grid-cols-1 gap-2 min-[769px]:grid-cols-[minmax(0,1fr)_auto]">
                             <label for="task-name" class="min-[769px]:col-span-2">Nombre de la tarea</label>
                             <input type="text" id="task-name" name="task" placeholder="¿Qué necesitas hacer?" required class="rounded-lg border border-[#d9d9d9] px-3 py-3 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus">
-                            <button type="submit" class="cursor-pointer rounded-lg border-0 bg-primary px-4 py-3 text-text-primary transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#b8c2a8] hover:opacity-90 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus">Añadir</button>
+                            <button type="submit" class="cursor-pointer rounded-lg border-0 bg-primary px-4 py-3 text-text-primary transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#b8c2a8] hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus">Añadir</button>
                         </form>
                     </section>
                     <section id="task-list" class="rounded-xl bg-surface p-6 shadow-[0_2px_10px_rgba(0,0,0,0.1)]" aria-labelledby="list-label">
@@ -50,7 +50,9 @@
                         <p class="mb-4 text-sm text-text-secondary">Ordena las tareas en el filtro Todas arrastrándolas o usando Subir y Bajar, cuando el buscador está vacío.</p>
                         <p class="mb-4 text-sm text-text-secondary">Ordenar A-Z y la búsqueda solo cambian la vista: el orden guardado se mantiene.</p>
                         <p class="mb-4 text-sm text-text-secondary">Para cambiar un nombre, usa Editar o haz doble clic en el texto: Enter guarda y Escape cancela.</p>
-                        <p id="empty-state" role="status" class="text-[#D32F2F]">No hay tareas para mostrar. Añade una nueva tarea para comenzar.</p>
+                        <p id="network-status" role="status" class="mb-4 text-sm text-text-secondary">Cargando tareas…</p>
+                        <p id="network-error" role="alert" class="mb-4 text-sm text-[#D32F2F]" hidden></p>
+                        <p id="empty-state" role="status" class="text-[#D32F2F]" hidden>No hay tareas para mostrar. Añade una nueva tarea para comenzar.</p>
                         <ul id="tasks" class="m-0 list-none p-0"></ul>
                         <template id="task-template">
                             <li class="task-item flex flex-col items-stretch gap-3 border-b border-[#e5e5e5] py-3 min-[769px]:flex-row min-[769px]:flex-wrap min-[769px]:items-center min-[769px]:justify-between min-[769px]:gap-4">
