@@ -15,8 +15,63 @@ const pendingTasks = document.querySelector("#pending-tasks");
 const completedTasks = document.querySelector("#completed-tasks");
 const progressBar = document.querySelector("#progress-bar");
 const progressPercentage = document.querySelector("#progress-percentage");
+const networkStatus = document.querySelector("#network-status");
+const networkError = document.querySelector("#network-error");
+const taskListSection = document.querySelector("#task-list");
 
 export { taskList };
+
+/**
+ * Muestra el texto de espera mientras una petición viaja al servidor.
+ * @param {string} message
+ * @returns {void}
+ */
+export function showLoading(message) {
+  if (!networkStatus) return;
+
+  networkStatus.hidden = false;
+  networkStatus.textContent = message;
+  if (taskListSection) {
+    taskListSection.setAttribute("aria-busy", "true");
+  }
+}
+
+/**
+ * Quita el texto de espera cuando la petición ya ha terminado.
+ * @returns {void}
+ */
+export function clearLoading() {
+  if (!networkStatus) return;
+
+  networkStatus.hidden = true;
+  networkStatus.textContent = "";
+  if (taskListSection) {
+    taskListSection.removeAttribute("aria-busy");
+  }
+}
+
+/**
+ * Muestra el motivo de un 400, un 404, un 500 o un fallo de red.
+ * @param {string} message
+ * @returns {void}
+ */
+export function showError(message) {
+  if (!networkError) return;
+
+  networkError.hidden = false;
+  networkError.textContent = message;
+}
+
+/**
+ * Oculta el aviso de error antes de un nuevo intento.
+ * @returns {void}
+ */
+export function clearError() {
+  if (!networkError) return;
+
+  networkError.hidden = true;
+  networkError.textContent = "";
+}
 
 /**
  * Pinta la lista ya filtrada por tasksForView y actualiza las estadísticas.
@@ -72,7 +127,8 @@ export function renderTasks(tasks, filter, sortAlphabetically = false, searchTex
   }
 
   taskList.replaceChildren(fragment);
-  emptyState.hidden = tasksToShow.length > 0;
+  const hasNetworkError = Boolean(networkError && !networkError.hidden);
+  emptyState.hidden = tasksToShow.length > 0 || hasNetworkError;
   if (tasksToShow.length === 0) {
     if (tasks.length === 0) {
       emptyState.textContent = "No hay tareas para mostrar. Añade una nueva tarea para comenzar.";
