@@ -19,7 +19,7 @@ Aplicación web de gestión de tareas. El navegador muestra la interfaz y un ser
 - HTML5, CSS3 y JavaScript en el navegador, con Tailwind CSS y Vite.
 - Node.js y Express en el servidor.
 - CORS, dotenv y nodemon.
-- Git y Vercel para el frontend.
+- Git y Vercel para el frontend y el API.
 
 ## Arquitectura
 
@@ -32,6 +32,9 @@ TaskFlow/
 │   ├── ai/                               Apuntes del trabajo con asistentes.
 │   └── backend-api.md                    Qué son Axios, Postman, Sentry y Swagger.
 │
+├── api/
+│   └── index.js                          Punto de entrada de Vercel: exporta la app de Express sin abrir puerto.
+│
 ├── server/                               API de Node.js y Express, con su propio package.json (CommonJS).
 │   ├── src/
 │   │   ├── config/
@@ -42,7 +45,8 @@ TaskFlow/
 │   │   │   └── task.routes.js            Asocia cada verbo y cada URL con un controlador.
 │   │   ├── services/
 │   │   │   └── task.service.js           Crea, actualiza, borra y reordena las tareas en un array en memoria.
-│   │   └── index.js                      Crea la aplicación Express, registra los middlewares y abre el puerto.
+│   │   ├── app.js                        Crea la aplicación Express y registra los middlewares.
+│   │   └── index.js                      Arranque local: exige PORT y abre el puerto.
 │   ├── .env                              Puerto local. Git no lo sube.
 │   ├── .env.example                      Misma variable, sin valores secretos, para quien clone el repositorio.
 │   ├── package-lock.json                 Dependencias y el script npm run dev (nodemon).
@@ -58,11 +62,12 @@ TaskFlow/
 │   └── ui.js                             Pinta la lista, las estadísticas y los estados de carga y error.
 │
 ├── .gitignore                            Archivos que Git ignora: node_modules, dist, .vite y .env.
+├── vercel.json                           Reescribe /api/* hacia la función que exporta Express.
 ├── index.html                            Página única: formulario, lista, estadísticas y el script de arranque.
-├── package.json                          Dependencias del frontend y los scripts de Vite.
+├── package.json                          Scripts de Vite y dependencias que instala Vercel (express y cors).
 ├── package-lock.json                     Versiones exactas instaladas en el cliente.
 ├── README.md                             Cómo está hecha la aplicación y cómo se arranca.
-└── vite.config.js                        Configuración de Vite y el plugin de Tailwind.
+└── vite.config.js                        Vite, Tailwind y el proxy de /api hacia el puerto 3000.
 ```
 
 
@@ -73,14 +78,14 @@ Las peticiones cruzan tres capas, siempre en el mismo sentido:
 2. **Controladores.** Leen `req.body` y `req.params`, rechazan datos inválidos con HTTP 400 y eligen el código de respuesta.
 3. **Servicio.** No conoce Express ni `req`/`res`. Crea, actualiza, borra y reordena el array `tasks`. Si el id no existe, lanza `Error('NOT_FOUND')`.
 
-El array vive en el proceso de Node. Al parar o reiniciar el servidor, la lista se vacía.
+El array vive en el proceso de Node. Al parar o reiniciar el servidor, la lista se vacía. En Vercel cada invocación puede ser un proceso nuevo, así que la lista publicada tampoco se conserva entre llamadas.
 
 ## Middlewares
 
 Express recorre una cadena de responsabilidad. Cada función recibe `req`, `res` y `next`. Si no llama a `next()`, la petición se queda colgada.
 
 1. **express.json()** convierte el cuerpo crudo en un objeto JavaScript y lo deja en `req.body`.
-2. **cors()** añade las cabeceras de intercambio entre orígenes. Hacen falta porque Vite (puerto 5173) y el API (puerto 3000) son orígenes distintos: sin esas cabeceras el navegador bloquearía `fetch`.
+2. **cors()** añade las cabeceras de intercambio entre orígenes. Siguen en la app para quien llame al API del puerto 3000 desde otro origen. El navegador de la interfaz, en local con el proxy de Vite y en Vercel, habla con el mismo origen y no depende de esas cabeceras.
 3. **loggerAcademico** es el middleware de auditoría. Anota `performance.now()` al entrar, escucha el evento `finish` de la respuesta y escribe en consola el método, la ruta, el estado HTTP y los milisegundos. Después cede el control con `next()`.
 4. **Manejador de errores** va el último y tiene cuatro parámetros `(err, req, res, next)`. Express solo lo usa cuando alguien llama a `next(err)` o el controlador le pasa la excepción. Si el mensaje es `NOT_FOUND`, responde 404 `{ "error": "Tarea no encontrada." }`. Cualquier otro fallo se registra con `console.error(err)` y el cliente recibe 500 `{ "error": "Error interno del servidor." }`, sin el detalle interno.
 
@@ -141,17 +146,21 @@ npm install
 npm run dev
 ```
 
-`nodemon` reinicia el proceso al guardar un archivo del servidor. El cliente llama a `http://localhost:3000/api/v1/tasks` desde `src/api/client.js`.
+`nodemon` reinicia el proceso al guardar un archivo del servidor. El cliente llama a `/api/v1/tasks` desde `src/api/client.js`. En local, el proxy de `vite.config.js` reenvía `/api` a `http://localhost:3000`. Hay que tener los dos procesos en marcha: sin el API, el proxy no tiene a quién entregar la petición.
 
 Filtro, búsqueda y orden A-Z solo cambian la vista en el navegador. Crear, completar, renombrar, borrar y reordenar esperan la respuesta del API. Mientras la petición viaja se muestra un texto de estado y el botón Añadir queda desactivado. Si el servidor responde 400, 404 o 500, o si está apagado, aparece el mensaje en la página y la lista anterior no se modifica.
 
 ## Despliegue en Vercel
 
-El frontend está publicado en [taskflow-nu-drab.vercel.app](https://taskflow-nu-drab.vercel.app/).
+El proyecto está publicado en [taskflow-nu-drab.vercel.app](https://taskflow-nu-drab.vercel.app/). Vercel sirve el frontend y el API en el mismo sitio.
 
-Vercel compila el cliente (`npm run build`, salida `dist`). 
+Vercel compila el cliente (`npm run build`, salida `dist`) y ejecuta `api/index.js` como función para las rutas `/api`. `vercel.json` reescribe `/api/*` hacia esa función. La app de Express se exporta sin `listen`: el puerto lo pone la plataforma. No hace falta ninguna variable de entorno en Vercel.
 
-> El API de este ejercicio no se despliega: escucha en el puerto 3000 de la máquina local y guarda los datos en memoria. La web publicada no puede usar ese proceso.
+`express` y `cors` están en las dependencias del `package.json` de la raíz, porque Vercel instala ese proyecto y no el de `server/`. En local, `server/` sigue con sus propias dependencias y con `npm run dev`.
+
+El navegador publicado llama a `/api/v1/tasks` en el mismo origen (`https://taskflow-nu-drab.vercel.app/api/v1/tasks`). En local hace la misma ruta relativa y Vite la proxya al Express del puerto 3000.
+
+La lista sigue en el array en memoria de `server/src/services/task.service.js`. Vercel no mantiene ese proceso entre invocaciones: una petición puede llegar a una instancia nueva y la lista aparece vacía. Parar el servidor local también la vacía.
 
 Para importar el proyecto en Vercel:
 
