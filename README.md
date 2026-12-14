@@ -1,6 +1,19 @@
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white) ![CSS](https://img.shields.io/badge/CSS-639?style=for-the-badge&logo=css&logoColor=fff) ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black) ![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white) ![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white) ![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white) ![Express](https://img.shields.io/badge/Express-000000?style=for-the-badge&logo=express&logoColor=white) ![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)
+
 # TaskFlow
 
 Aplicación web de gestión de tareas. El navegador muestra la interfaz y un servidor Node.js guarda las tareas en memoria y responde por HTTP.
+
+---
+
+## Demo
+
+Puedes probar la aplicación desplegada aquí:
+👉 **[taskflow-nu-drab.vercel.app](https://taskflow-nu-drab.vercel.app/)**
+
+Las tareas de esa web no se conservan: viven en memoria y Vercel puede vaciar la lista entre llamadas.
+
+---
 
 ## Funcionalidades
 
@@ -14,17 +27,36 @@ Aplicación web de gestión de tareas. El navegador muestra la interfaz y un ser
 - Controles operables con teclado y estados accesibles con ARIA.
 - Diseño responsive.
 
+---
+
 ## Tecnologías
 
-- HTML5, CSS3 y JavaScript en el navegador, con Tailwind CSS y Vite.
-- Node.js y Express en el servidor.
-- CORS, dotenv y nodemon.
-- Git y Vercel para el frontend y el API.
+| Frontend | Uso |
+|----------|-----|
+| HTML5 | Estructura semántica de la interfaz. |
+| CSS3 | Estilos y diseño responsive. |
+| JavaScript | Lógica e interactividad de la aplicación. |
+| Tailwind CSS | Diseño mediante clases de utilidad. |
+| Vite | Herramienta de desarrollo y compilación del frontend |
 
-## Arquitectura
+| Backend | Uso                                                |
+| ------- | -------------------------------------------------- |
+| Node.js | Entorno de ejecución de JavaScript en el servidor. |
+| Express | Derarrollo de la API REST.                         |
+| CORS    | Gestión de peticiones entre diferentes orígenes.   |
+| dotenv  | Gestión de variables de entorno.                   |
+
+| Auxiliares | Uso |
+|------------|-----|
+| Nodemon | Reinicio automático del servidor durante el desarrollo. |
+| Git | Control de versiones del proyecto. |
+| Vercel | Despliegue del frontend y la API. |
+
+---
+
+## Estructura del proyecto
 
 El frontend y el API son dos proyectos. El de la raíz usa módulos ES y Vite. `server/` tiene su propio `package.json` y usa CommonJS (`require`) para no mezclarlo con `"type": "module"` del cliente.
-
 
 ```text
 TaskFlow/
@@ -49,8 +81,8 @@ TaskFlow/
 │   │   └── index.js                      Arranque local: exige PORT y abre el puerto.
 │   ├── .env                              Puerto local. Git no lo sube.
 │   ├── .env.example                      Misma variable, sin valores secretos, para quien clone el repositorio.
-│   ├── package-lock.json                 Dependencias y el script npm run dev (nodemon).
-│   └── package.json                      Versiones exactas instaladas en el servidor.
+│   ├── package-lock.json                 Versiones exactas instaladas en el servidor.
+│   └── package.json                      Dependencias y el script npm run dev (nodemon).
 │
 ├── src/                                  Código del navegador, en módulos ES.
 │   ├── api/
@@ -70,8 +102,6 @@ TaskFlow/
 └── vite.config.js                        Vite, Tailwind y el proxy de /api hacia el puerto 3000.
 ```
 
-
-
 Las peticiones cruzan tres capas, siempre en el mismo sentido:
 
 1. **Rutas.** Solo escuchan la URL y el verbo. No deciden nada.
@@ -86,8 +116,8 @@ Express recorre una cadena de responsabilidad. Cada función recibe `req`, `res`
 
 1. **express.json()** convierte el cuerpo crudo en un objeto JavaScript y lo deja en `req.body`.
 2. **cors()** añade las cabeceras de intercambio entre orígenes. Siguen en la app para quien llame al API del puerto 3000 desde otro origen. El navegador de la interfaz, en local con el proxy de Vite y en Vercel, habla con el mismo origen y no depende de esas cabeceras.
-3. **loggerAcademico** es el middleware de auditoría. Anota `performance.now()` al entrar, escucha el evento `finish` de la respuesta y escribe en consola el método, la ruta, el estado HTTP y los milisegundos. Después cede el control con `next()`.
-4. **Manejador de errores** va el último y tiene cuatro parámetros `(err, req, res, next)`. Express solo lo usa cuando alguien llama a `next(err)` o el controlador le pasa la excepción. Si el mensaje es `NOT_FOUND`, responde 404 `{ "error": "Tarea no encontrada." }`. Cualquier otro fallo se registra con `console.error(err)` y el cliente recibe 500 `{ "error": "Error interno del servidor." }`, sin el detalle interno.
+3. **requestLogger** es el middleware de auditoría. Anota `performance.now()` al entrar, escucha el evento `finish` de la respuesta y escribe en consola el método, la ruta, el estado HTTP y los milisegundos. Después cede el control con `next()`.
+4. **Manejador de errores** va el último y tiene cuatro parámetros `(err, req, res, next)`. Express solo lo usa cuando alguien llama a `next(err)` o el controlador le pasa la excepción. Si el mensaje es `NOT_FOUND`, responde 404 `{ "error": "Tarea no encontrada." }`. Si el cuerpo no es JSON (`entity.parse.failed`), responde 400 `{ "error": "El cuerpo de la petición no es JSON válido." }`. Cualquier otro fallo se registra con `console.error(err)` y el cliente recibe 500 `{ "error": "Error interno del servidor." }`, sin el detalle interno.
 
 ## Variables de entorno
 
@@ -104,65 +134,101 @@ Una tarea es `{ "id", "name", "completed" }`. El `id` lo genera el servidor.
 | Método | Ruta | Éxito | Error |
 | --- | --- | --- | --- |
 | GET | `/api/v1/tasks` | 200 y el array | |
-| POST | `/api/v1/tasks` | 201 y la tarea creada | 400 si `name` no es un texto con contenido |
+| POST | `/api/v1/tasks` | 201 y la tarea creada | 400 si `name` no es un texto con contenido o el cuerpo no es JSON |
 | PATCH | `/api/v1/tasks/:id` | 200 y la tarea | 400 si faltan campos o el tipo no vale; 404 si el id no existe |
 | PUT | `/api/v1/tasks/order` | 200 y la lista en el nuevo orden | 400 si `ids` no es exactamente el conjunto actual |
 | DELETE | `/api/v1/tasks/:id` | 204 sin cuerpo | 404 si el id no existe |
 
 POST crea y no es idempotente: repetirlo crea otra tarea. PUT sustituye el orden completo y es idempotente: enviarlo otra vez con los mismos ids deja el mismo estado. PATCH cambia solo `name`, solo `completed`, o los dos. DELETE no devuelve la tarea borrada.
 
-Ejemplos con PowerShell, con el API en marcha:
+El POST sin nombre responde 400 `{ "error": "El nombre es obligatorio." }`. Un cuerpo que no es JSON responde 400 `{ "error": "El cuerpo de la petición no es JSON válido." }`. El DELETE de un id falso responde 404 `{ "error": "Tarea no encontrada." }`.
 
-```powershell
-curl.exe http://localhost:3000/api/v1/tasks
-
-curl.exe -X POST http://localhost:3000/api/v1/tasks -H "Content-Type: application/json" -d "{\"name\":\"Comprar pan\"}"
-
-curl.exe -i -X POST http://localhost:3000/api/v1/tasks -H "Content-Type: application/json" -d "{}"
-
-curl.exe -X PATCH http://localhost:3000/api/v1/tasks/ID -H "Content-Type: application/json" -d "{\"completed\":true}"
-
-curl.exe -i -X DELETE http://localhost:3000/api/v1/tasks/no-existe
-```
-
-El POST sin nombre responde 400 `{ "error": "El nombre es obligatorio." }`. El DELETE de un id falso responde 404 `{ "error": "Tarea no encontrada." }`.
+---
 
 ## Ejecución local
 
-En una terminal, el frontend:
+### Requisitos previos
 
-```powershell
-npm install
-npm run dev
+Para ejecutar TaskFlow en local es necesario tener instalado:
+
+- Node.js, con npm.
+- Git, para clonar el repositorio.
+- Un navegador web.
+
+### 1. Clonar el repositorio
+
+Abrir una terminal y ejecutar:
+
+```
+git clone https://github.com/rosalia-cm/taskflow
+cd taskflow
 ```
 
-La interfaz queda en http://localhost:5173.
+### 2. Configurar las variables de entorno
 
-En otra terminal, el API:
+Acceder a la carpeta `server/` y crear el archivo `.env` a partir de `.env.example`:
 
-```powershell
+```
 cd server
+Copy-Item .env.example .env
+```
+
+### 3. Instalar las dependencias del backend
+
+Desde la carpeta `server/`, ejecutar:
+
+```
 npm install
+```
+
+Este comando instala las dependencias necesarias para ejecutar la API Express.
+
+### 4. Iniciar el backend
+
+En la misma terminal, ejecutar:
+
+```
 npm run dev
 ```
 
-`nodemon` reinicia el proceso al guardar un archivo del servidor. El cliente llama a `/api/v1/tasks` desde `src/api/client.js`. En local, el proxy de `vite.config.js` reenvía `/api` a `http://localhost:3000`. Hay que tener los dos procesos en marcha: sin el API, el proxy no tiene a quién entregar la petición.
+La API estará disponible en el puerto 3000.
 
-Filtro, búsqueda y orden A-Z solo cambian la vista en el navegador. Crear, completar, renombrar, borrar y reordenar esperan la respuesta del API. Mientras la petición viaja se muestra un texto de estado y el botón Añadir queda desactivado. Si el servidor responde 400, 404 o 500, o si está apagado, aparece el mensaje en la página y la lista anterior no se modifica.
+Comprobar que responde accediendo a: http://localhost:3000/api/v1/tasks
+Si el servidor funciona correctamente, devolverá una respuesta JSON con las tareas disponibles.
+El comando utiliza nodemon, que reinicia automáticamente el servidor cuando se modifican archivos.
+Mantener esta terminal abierta.
+
+### 5. Instalar las dependencias del frontend
+
+Abrir una segunda terminal y situarse en la raíz del proyecto `taskflow/`, ejecutar:
+
+```
+npm install
+```
+
+Este comando instala Vite y el resto del frontend. También instala `express` y `cors`, que son las dependencias que usa Vercel para el API.
+
+### 6. Iniciar el frontend
+
+Desde la raíz del proyecto, ejecutar:
+
+```
+npm run dev
+```
+
+Vite iniciará el servidor de desarrollo.
+
+Abrir la aplicación en: http://localhost:5173
+
+Es necesario mantener abiertas ambas terminales, ya que el frontend y el backend se ejecutan como procesos independientes. El navegador llama a `/api/v1/tasks` y Vite reenvía `/api` a `http://localhost:3000`. Si el API no está arrancado, Vite responde `ECONNREFUSED`.
+
+---
 
 ## Despliegue en Vercel
 
 El proyecto está publicado en [taskflow-nu-drab.vercel.app](https://taskflow-nu-drab.vercel.app/). Vercel sirve el frontend y el API en el mismo sitio.
 
-Vercel compila el cliente (`npm run build`, salida `dist`) y ejecuta `api/index.js` como función para las rutas `/api`. `vercel.json` reescribe `/api/*` hacia esa función. La app de Express se exporta sin `listen`: el puerto lo pone la plataforma. No hace falta ninguna variable de entorno en Vercel.
-
-`express` y `cors` están en las dependencias del `package.json` de la raíz, porque Vercel instala ese proyecto y no el de `server/`. En local, `server/` sigue con sus propias dependencias y con `npm run dev`.
-
-El navegador publicado llama a `/api/v1/tasks` en el mismo origen (`https://taskflow-nu-drab.vercel.app/api/v1/tasks`). En local hace la misma ruta relativa y Vite la proxya al Express del puerto 3000.
-
-La lista sigue en el array en memoria de `server/src/services/task.service.js`. Vercel no mantiene ese proceso entre invocaciones: una petición puede llegar a una instancia nueva y la lista aparece vacía. Parar el servidor local también la vacía.
-
-Para importar el proyecto en Vercel:
+### Para importar el proyecto en Vercel:
 
 1. Seleccionar **Add New Project** e importar el repositorio de GitHub.
 2. Usar **Vite** como framework, `npm run build` como comando de compilación y `dist` como directorio de salida.
@@ -170,15 +236,12 @@ Para importar el proyecto en Vercel:
 
 La rama predeterminada de GitHub es `main`.
 
+---
+
 ## Herramientas de API
 
 En [docs/backend-api.md](docs/backend-api.md) se explica para qué sirven Axios, Postman, Sentry y Swagger. Este cliente usa `fetch`.
 
-## Wireframe
+---
 
-![Wireframe escritorio](docs/wireframe_escritorio.png)
-![Wireframe móvil](docs/wireframe_movil.png)
-
-## Autor
-
-Rosalía Caneiro Mera
+*Desarrollado durante las prácticas en [Corner Estudios](https://www.corner-estudios.com) — Rosalía Caneiro Mera — 2026*

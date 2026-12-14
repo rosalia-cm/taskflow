@@ -8,7 +8,7 @@ app.use(express.json());
 app.use(cors());
 
 // Auditoría: mide cada petición y escribe método, ruta, estado y duración al terminar.
-const loggerAcademico = (req, res, next) => {
+const requestLogger = (req, res, next) => {
   const inicio = performance.now();
 
   res.on("finish", () => {
@@ -21,7 +21,7 @@ const loggerAcademico = (req, res, next) => {
   next();
 };
 
-app.use(loggerAcademico);
+app.use(requestLogger);
 app.use("/api/v1/tasks", taskRoutes);
 
 // Cuatro parámetros: Express solo lo trata como manejador de errores con esta firma.
@@ -33,6 +33,11 @@ app.use((err, req, res, next) => {
 
   if (err.message === "NOT_FOUND") {
     res.status(404).json({ error: "Tarea no encontrada." });
+    return;
+  }
+
+  if (err.type === "entity.parse.failed") {
+    res.status(400).json({ error: "El cuerpo de la petición no es JSON válido." });
     return;
   }
 
