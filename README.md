@@ -4,7 +4,6 @@
 
 Aplicación web de gestión de tareas. El navegador muestra la interfaz y un servidor Node.js guarda las tareas en memoria y responde por HTTP.
 
----
 
 ## Demo
 
@@ -13,7 +12,6 @@ Puedes probar la aplicación desplegada aquí:
 
 Las tareas de esa web no se conservan: viven en memoria y Vercel puede vaciar la lista entre llamadas.
 
----
 
 ## Funcionalidades
 
@@ -27,7 +25,6 @@ Las tareas de esa web no se conservan: viven en memoria y Vercel puede vaciar la
 - Controles operables con teclado y estados accesibles con ARIA.
 - Diseño responsive.
 
----
 
 ## Tecnologías
 
@@ -52,7 +49,6 @@ Las tareas de esa web no se conservan: viven en memoria y Vercel puede vaciar la
 | Git | Control de versiones del proyecto. |
 | Vercel | Despliegue del frontend y la API. |
 
----
 
 ## Estructura del proyecto
 
@@ -143,7 +139,6 @@ POST crea y no es idempotente: repetirlo crea otra tarea. PUT sustituye el orden
 
 El POST sin nombre responde 400 `{ "error": "El nombre es obligatorio." }`. Un cuerpo que no es JSON responde 400 `{ "error": "El cuerpo de la petición no es JSON válido." }`. El DELETE de un id falso responde 404 `{ "error": "Tarea no encontrada." }`.
 
----
 
 ## Ejecución local
 
@@ -222,7 +217,6 @@ Abrir la aplicación en: http://localhost:5173
 
 Es necesario mantener abiertas ambas terminales, ya que el frontend y el backend se ejecutan como procesos independientes. El navegador llama a `/api/v1/tasks` y Vite reenvía `/api` a `http://localhost:3000`. Si el API no está arrancado, Vite responde `ECONNREFUSED`.
 
----
 
 ## Despliegue en Vercel
 
@@ -236,7 +230,6 @@ El proyecto está publicado en [taskflow-nu-drab.vercel.app](https://taskflow-nu
 
 La rama predeterminada de GitHub es `main`.
 
----
 
 ## Herramientas de API
 
