@@ -14,8 +14,8 @@ function isValidName(name) {
  * @param {import("express").Response} res
  * @returns {void}
  */
-function obtenerTodas(req, res) {
-  res.status(200).json(taskService.obtenerTodas());
+function getAllTasks(req, res) {
+  res.status(200).json(taskService.getAllTasks());
 }
 
 /**
@@ -24,7 +24,7 @@ function obtenerTodas(req, res) {
  * @param {import("express").NextFunction} next
  * @returns {void}
  */
-function crearTarea(req, res, next) {
+function createTask(req, res, next) {
   try {
     const name = req.body && req.body.name;
     if (!isValidName(name)) {
@@ -32,7 +32,7 @@ function crearTarea(req, res, next) {
       return;
     }
 
-    const newTask = taskService.crearTarea({ name: name.trim() });
+    const newTask = taskService.createTask({ name: name.trim() });
     res.status(201).json(newTask);
   } catch (error) {
     next(error);
@@ -45,7 +45,7 @@ function crearTarea(req, res, next) {
  * @param {import("express").NextFunction} next
  * @returns {void}
  */
-function actualizarTarea(req, res, next) {
+function updateTask(req, res, next) {
   try {
     const body = req.body;
     if (!body || typeof body !== "object" || Array.isArray(body)) {
@@ -78,7 +78,7 @@ function actualizarTarea(req, res, next) {
       changes.completed = body.completed;
     }
 
-    const updatedTask = taskService.actualizarTarea(req.params.id, changes);
+    const updatedTask = taskService.updateTask(req.params.id, changes);
     res.status(200).json(updatedTask);
   } catch (error) {
     next(error);
@@ -91,9 +91,9 @@ function actualizarTarea(req, res, next) {
  * @param {import("express").NextFunction} next
  * @returns {void}
  */
-function eliminarTarea(req, res, next) {
+function deleteTask(req, res, next) {
   try {
-    taskService.eliminarTarea(req.params.id);
+    taskService.deleteTask(req.params.id);
     res.status(204).send();
   } catch (error) {
     next(error);
@@ -106,7 +106,7 @@ function eliminarTarea(req, res, next) {
  * @param {import("express").NextFunction} next
  * @returns {void}
  */
-function reordenarTareas(req, res, next) {
+function reorderTasks(req, res, next) {
   try {
     const ids = req.body && req.body.ids;
     if (!Array.isArray(ids) || ids.some((id) => typeof id !== "string" || id.trim() === "")) {
@@ -114,7 +114,7 @@ function reordenarTareas(req, res, next) {
       return;
     }
 
-    const orderedTasks = taskService.reordenarTareas(ids);
+    const orderedTasks = taskService.reorderTasks(ids);
     res.status(200).json(orderedTasks);
   } catch (error) {
     if (error.message === "INVALID_ORDER") {
@@ -127,9 +127,9 @@ function reordenarTareas(req, res, next) {
 }
 
 module.exports = {
-  obtenerTodas,
-  crearTarea,
-  actualizarTarea,
-  eliminarTarea,
-  reordenarTareas,
+  getAllTasks,
+  createTask,
+  updateTask,
+  deleteTask,
+  reorderTasks,
 };

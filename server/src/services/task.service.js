@@ -7,7 +7,7 @@ let tasks = [];
  * Devuelve una copia de cada tarea para que quien llama no mute el array interno.
  * @returns {{id: string, name: string, completed: boolean}[]}
  */
-function obtenerTodas() {
+function getAllTasks() {
   return tasks.map((task) => ({ ...task }));
 }
 
@@ -16,7 +16,7 @@ function obtenerTodas() {
  * @param {{name: string}} data
  * @returns {{id: string, name: string, completed: boolean}}
  */
-function crearTarea(data) {
+function createTask(data) {
   const task = {
     id: crypto.randomUUID(),
     name: data.name,
@@ -33,7 +33,7 @@ function crearTarea(data) {
  * @param {{name?: string, completed?: boolean}} changes
  * @returns {{id: string, name: string, completed: boolean}}
  */
-function actualizarTarea(id, changes) {
+function updateTask(id, changes) {
   const task = tasks.find((currentTask) => currentTask.id === id);
   if (!task) {
     throw new Error("NOT_FOUND");
@@ -55,7 +55,7 @@ function actualizarTarea(id, changes) {
  * @param {string} id
  * @returns {void}
  */
-function eliminarTarea(id) {
+function deleteTask(id) {
   const index = tasks.findIndex((task) => task.id === id);
   if (index === -1) {
     throw new Error("NOT_FOUND");
@@ -70,7 +70,7 @@ function eliminarTarea(id) {
  * @param {string[]} ids
  * @returns {{id: string, name: string, completed: boolean}[]}
  */
-function reordenarTareas(ids) {
+function reorderTasks(ids) {
   if (ids.length !== tasks.length) {
     throw new Error("INVALID_ORDER");
   }
@@ -90,13 +90,13 @@ function reordenarTareas(ids) {
   }
 
   tasks = nextTasks;
-  return obtenerTodas();
+  return getAllTasks();
 }
 
 module.exports = {
-  obtenerTodas,
-  crearTarea,
-  actualizarTarea,
-  eliminarTarea,
-  reordenarTareas,
+  getAllTasks,
+  createTask,
+  updateTask,
+  deleteTask,
+  reorderTasks,
 };
